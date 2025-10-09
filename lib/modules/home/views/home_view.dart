@@ -14,18 +14,18 @@ import 'home_all_custom_view.dart';
 
 class HomeView extends GetView<HomeController> {
   final homeController = Get.put(HomeController());
-  // final box = GetStorage();
+  final box = GetStorage();
 
   @override
   Widget build(BuildContext context) {
-    // bool isFirstTime = box.read('isFirstTime') ?? true;
+    bool isFirstTime = box.read('isFirstTime') ?? true;
 
-    // if (isFirstTime) {
-    //   WidgetsBinding.instance.addPostFrameCallback((_) {
-    //     HomeAllCustomView.showWelcomePopup();
-    //   });
-    //   box.write('isFirstTime', false);
-    // }
+    if (isFirstTime) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        HomeAllCustomView.showWelcomePopup();
+      });
+      box.write('isFirstTime', false);
+    }
 
     return Scaffold(
       backgroundColor: AppColors.white,

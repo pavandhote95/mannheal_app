@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:mannheal/all_url/url.dart';
 import '../../../Apiservices/api.dart';
 import '../../../constants/custom_loader.dart';
 import '../../../constants/custom_snackbar.dart';
@@ -7,19 +8,18 @@ import '../../../constants/validation_utils.dart';
 import '../../../routes/app_pages.dart';
 
 class SignupController extends GetxController {
-  // Form field observables
+  // 🔹 Reactive fields
   final fullName = ''.obs;
   final email = ''.obs;
   final phoneNumber = ''.obs;
   final password = ''.obs;
   final confirmPassword = ''.obs;
 
-  // Instance of ValidationService
   final ValidationService _validationService = ValidationService();
 
+  // 🔹 Sign Up Logic
   Future<void> signUp() async {
     try {
-      // Validate fields using ValidationService
       if (!_validationService.validateFields(
         fullName: fullName.value.trim(),
         email: email.value.trim(),
@@ -28,40 +28,37 @@ class SignupController extends GetxController {
         confirmPassword: confirmPassword.value,
       )) return;
 
-      showCustomLoader(); // Show custom loader
+      showCustomLoader();
 
-      // Prepare the request body
       final requestBody = {
         "name": fullName.value.trim(),
         "email": email.value.trim(),
         "mobile": phoneNumber.value.trim(),
         "password": password.value,
-        "password_confirmation": confirmPassword.value
+        "password_confirmation": confirmPassword.value,
       };
 
-      // Make the API call
-      final response = await ApiService.post('register', requestBody);
+      final response = await ApiService.post(ApiUrls.register, requestBody);
 
-      hideCustomLoader(); // Hide loader when done
+      hideCustomLoader();
 
       if (response['status'] == true) {
-        _handleSuccessfulRegistration(response['data']);
-
+        _handleSuccess(response['data']);
       } else {
         showErrorSnackbar(response['message'] ?? 'Registration failed');
       }
     } catch (e) {
       hideCustomLoader();
-      showErrorSnackbar('An error occurred: ${e.toString()}');
+      showErrorSnackbar('Error: ${e.toString()}');
     }
   }
 
-  void _handleSuccessfulRegistration(Map<String, dynamic> responseData) {
-    final userData = responseData['user'] ?? {};
-
-    // Store user data
+  // 🔹 Handle successful registration
+  void _handleSuccess(Map<String, dynamic> data) {
     final box = GetStorage();
-    box.write('token', responseData['token'] ?? '');
+    final userData = data['user'] ?? {};
+
+    box.write('token', data['token'] ?? '');
     box.write('user_id', userData['id'] ?? '');
     box.write('user_name', userData['name'] ?? '');
     box.write('user_email', userData['email'] ?? '');
@@ -69,6 +66,17 @@ class SignupController extends GetxController {
     box.write('isFirstTime', true);
 
     showSuccessSnackbar('Registration successful!');
-    Get.offAndToNamed(Routes.LOGIN)  ;
+    Get.offAllNamed(Routes.LOGIN);
+  }
+
+  // 🔹 Dispose method for cleanup
+  @override
+  void onClose() {
+    fullName.close();
+    email.close();
+    phoneNumber.close();
+    password.close();
+    confirmPassword.close();
+    super.onClose();
   }
 }

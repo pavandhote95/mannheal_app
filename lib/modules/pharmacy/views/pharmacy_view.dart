@@ -368,12 +368,18 @@ class PharmacyView extends GetView<PharmacyController> {
                 },
               ),
             ),
+         
             const SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
                 children: [
-                  Text("Best Selling", style: AppTextStyle.Bold(fontSize: 15)),
+                  Column(
+                    children: [
+                      Text("Top Selling Medicine", style: AppTextStyle.Bold(fontSize: 15)),
+                      Text("Delivery within 30 mints in Dwarka ", style: AppTextStyle.Bold(fontSize:10 ,color: const Color.fromARGB(255, 118, 116, 116))),
+                    ],
+                  ),
                   Spacer(),
                   Text("View all",
                       style: AppTextStyle.Bold(
@@ -382,60 +388,93 @@ class PharmacyView extends GetView<PharmacyController> {
               ),
             ),
             const SizedBox(height: 10),
-            SizedBox(
-              height: 150,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                itemCount: 6,
-                itemBuilder: (_, index) {
-                  return Container(
-                    width: 130,
-                    margin: const EdgeInsets.only(right: 12, bottom: 5, top: 5),
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.2),
-                          blurRadius: 2,
-                          offset: Offset(0, 0),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.asset(
-                            ImageURL.pharmacy, // replace dynamically
-                            height: 80,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          "Product Name",
-                          style: AppTextStyle.Bold(fontSize: 12),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          "₹199",
-                          style: AppTextStyle.Bold(
-                              fontSize: 12, color: AppColors.pharmacytheme),
-                        ),
-                      ],
-                    ),
-                  );
-                },
+Padding(
+  padding: const EdgeInsets.all(8.0),
+  child: SizedBox(
+    height: 175,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      itemCount: controller.bestSellingProducts.length,
+      separatorBuilder: (_, __) => const SizedBox(width: 12),
+      itemBuilder: (_, index) {
+        final product = controller.bestSellingProducts[index];
+        return Container(
+          width: 120,
+          height: 50,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.3),
+                blurRadius: 6,
+                offset: const Offset(2, 2),
               ),
-            ),
-            const SizedBox(height: 20),
-            Padding(
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                height: 100,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: Colors.white,
+                ),
+                child: Center(
+                  child: Text(
+                    product['image']!,
+                    style: const TextStyle(fontSize: 40),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                product['name']!,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    product['price']!,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Colors.green,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: const BoxDecoration(
+                      color: Colors.green,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.add,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  ),
+)
+,
+         SizedBox(height: 20,),   Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text("Why Choose Us?",
                   style: AppTextStyle.Bold(fontSize: 15)),

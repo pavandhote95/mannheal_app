@@ -16,9 +16,9 @@ class ApiService {
     http.Client(),
     retries: 3,
     when: (response) =>
-    response.statusCode == 503 || response.statusCode == 504,
+        response.statusCode == 503 || response.statusCode == 504,
     whenError: (exception, stackTrace) =>
-    exception is SocketException || exception is TimeoutException,
+        exception is SocketException || exception is TimeoutException,
     delay: (retryCount) => Duration(milliseconds: 500 * retryCount),
   );
 
@@ -52,7 +52,6 @@ class ApiService {
               cacheDuration.inMilliseconds) {
         return cachedData as Map<String, dynamic>;
       } else {
-        // Cache expired or invalid
         box.remove(endpoint);
         box.remove('${endpoint}_timestamp');
       }
@@ -67,19 +66,19 @@ class ApiService {
         '${endpoint}_timestamp', DateTime.now().millisecondsSinceEpoch);
   }
 
-  // Handle HTTP response consistently
+  // Handle HTTP response consistently (✅ includes 201 handling)
   static Future<Map<String, dynamic>> _handleRequest(
-      Future<http.Response> request,
-      String endpoint, {
-        required String method, // Add method parameter to identify request type
-      }) async {
+    Future<http.Response> request,
+    String endpoint, {
+    required String method,
+  }) async {
     try {
       final response = await request.timeout(timeoutDuration);
       final data = json.decode(response.body);
 
       switch (response.statusCode) {
         case 200:
-        // Cache successful GET responses
+        case 201: // ✅ Handle "Created" responses as success
           if (method == 'GET') {
             await _cacheResponse(endpoint, {"status": true, "data": data});
           }
@@ -140,10 +139,10 @@ class ApiService {
 
   // POST method (supports both JSON and form data)
   static Future<Map<String, dynamic>> post(
-      String endpoint,
-      Map<String, dynamic> body, {
-        bool isJson = true,
-      }) async {
+    String endpoint,
+    Map<String, dynamic> body, {
+    bool isJson = true,
+  }) async {
     _validateHttps('$baseUrl$endpoint');
     final url = Uri.parse('$baseUrl$endpoint');
     final headers = _getHeaders(isJson: isJson);
@@ -157,13 +156,12 @@ class ApiService {
 
   // GET method
   static Future<Map<String, dynamic>> get(
-      String endpoint, {
-        Map<String, String>? additionalHeaders,
-      }) async {
+    String endpoint, {
+    Map<String, String>? additionalHeaders,
+  }) async {
     _validateHttps('$baseUrl$endpoint');
     final url = Uri.parse('$baseUrl$endpoint');
 
-    // Check cache first
     final cachedResponse = await _getCachedResponse(endpoint);
     if (cachedResponse != null) {
       return cachedResponse;
@@ -183,9 +181,9 @@ class ApiService {
 
   // DELETE method
   static Future<Map<String, dynamic>> delete(
-      String endpoint, {
-        Map<String, String>? additionalHeaders,
-      }) async {
+    String endpoint, {
+    Map<String, String>? additionalHeaders,
+  }) async {
     _validateHttps('$baseUrl$endpoint');
     final url = Uri.parse('$baseUrl$endpoint');
     final headers = {
@@ -200,7 +198,7 @@ class ApiService {
     );
   }
 
-  // MULTIPART POST method for file uploads
+  // MULTIPART POST (for file uploads)
   static Future<Map<String, dynamic>> multipartPost({
     required String endpoint,
     required Map<String, String> fields,
@@ -212,16 +210,13 @@ class ApiService {
       final url = Uri.parse('$baseUrl$endpoint');
       final request = http.MultipartRequest('POST', url);
 
-      // Add headers
       final token = box.read('token');
       if (token != null) {
         request.headers['Authorization'] = 'Bearer $token';
       }
 
-      // Add form fields
       request.fields.addAll(fields);
 
-      // Add image file if provided
       if (imageFile != null) {
         request.files.add(await http.MultipartFile.fromPath(
           fileFieldName,
@@ -235,27 +230,16 @@ class ApiService {
 
       switch (streamedResponse.statusCode) {
         case 200:
+        case 201: // ✅ Added support for 201 Created
           return {"status": true, "data": responseData};
         case 401:
-          return {
-            "status": false,
-            "message": "Unauthorized: Please log in again."
-          };
+          return {"status": false, "message": "Unauthorized: Please log in again."};
         case 403:
-          return {
-            "status": false,
-            "message": "Forbidden: You don't have permission to access this."
-          };
+          return {"status": false, "message": "Forbidden: You don't have permission."};
         case 429:
-          return {
-            "status": false,
-            "message": "Too many requests: Please try again later."
-          };
+          return {"status": false, "message": "Too many requests: Try again later."};
         case 500:
-          return {
-            "status": false,
-            "message": "Server error: Please try again later."
-          };
+          return {"status": false, "message": "Server error: Try again later."};
         default:
           String errorMessage = responseData["message"] ?? "Something went wrong";
           if (responseData["errors"] != null) {
@@ -267,29 +251,17 @@ class ApiService {
           return {"status": false, "message": errorMessage};
       }
     } on SocketException {
-      return {
-        "status": false,
-        "message": "No internet connection. Please check your network."
-      };
+      return {"status": false, "message": "No internet connection."};
     } on TimeoutException {
-      return {
-        "status": false,
-        "message": "Request timed out. Please try again."
-      };
+      return {"status": false, "message": "Request timed out."};
     } on FormatException {
-      return {
-        "status": false,
-        "message": "Invalid response format from server."
-      };
+      return {"status": false, "message": "Invalid response format."};
     } catch (e) {
-      return {
-        "status": false,
-        "message": "An error occurred: ${e.toString()}"
-      };
+      return {"status": false, "message": "An error occurred: ${e.toString()}"};
     }
   }
 
-  // Close the HTTP client when no longer needed
+  // Dispose client
   static void dispose() {
     _client.close();
   }

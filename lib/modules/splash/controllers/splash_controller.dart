@@ -1,46 +1,29 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:permission_handler/permission_handler.dart';
 import '../../../routes/app_pages.dart';
 
 class SplashController extends GetxController {
+  final box = GetStorage();
+
   @override
   void onInit() {
     super.onInit();
+    navigateToNextScreen();
   }
 
-  /// This is called from SplashView after animations
+  /// Navigate to Login or BottomBar based on token
   Future<void> navigateToNextScreen() async {
-    await _requestPermissions();
+    await Future.delayed(const Duration(seconds: 2)); // Optional: splash animation delay
 
-    final box = GetStorage();
+    // ✅ Read user token from storage
     final String? token = box.read('token');
-    print('User Token: $token');
 
     if (token != null && token.isNotEmpty) {
+      // ✅ User is logged in → navigate to BottomBar
       Get.offAllNamed(Routes.BOTTOMBAR);
     } else {
+      // ✅ User not logged in → navigate to Login
       Get.offAllNamed(Routes.LOGIN);
-    }
-  }
-
-  /// Ask for required permissions
-  Future<void> _requestPermissions() async {
-    Map<Permission, PermissionStatus> statuses = await [
-      Permission.camera,
-      Permission.locationWhenInUse,
-      Permission.storage,
-      Permission.notification,
-    ].request();
-
-    statuses.forEach((permission, status) {
-      print("Permission: $permission => Status: $status");
-    });
-
-    // Optional: Handle denial
-    if (statuses.values.any((status) => status.isDenied)) {
-      // Show warning/toast/snackbar or re-request
-      print("Some permissions were denied.");
     }
   }
 }

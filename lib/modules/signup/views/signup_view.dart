@@ -19,16 +19,14 @@ class SignupView extends GetView<SignupController> {
     double imageSize = screenWidth * 0.15;
     double titleFontSize = screenWidth * 0.06;
     double subtitleFontSize = screenWidth * 0.05;
+
     return Scaffold(
       body: Container(
         width: double.infinity,
         height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              AppColors.themedark,
-              AppColors.white,
-            ],
+            colors: [AppColors.themedark, AppColors.white],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -43,7 +41,7 @@ class SignupView extends GetView<SignupController> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Image.asset(
-                    ImageURL.logo2, // or ImageURL.logo2
+                    ImageURL.logo2,
                     width: imageSize,
                     height: imageSize,
                   ),
@@ -91,7 +89,6 @@ class SignupView extends GetView<SignupController> {
                 padding: const EdgeInsets.all(10),
                 child: Column(
                   children: [
-
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
@@ -103,35 +100,35 @@ class SignupView extends GetView<SignupController> {
                     CustomTextField(
                       hint: "Full Name",
                       icon: Icons.person_outline,
-                      onChanged: (value) => controller.fullName.value = value,
+                      onChanged: (v) => controller.fullName.value = v,
                     ),
                     const SizedBox(height: 16),
                     CustomTextField(
                       hint: "Email Address",
                       icon: Icons.email_outlined,
-                      onChanged: (value) => controller.email.value = value,
+                      onChanged: (v) => controller.email.value = v,
                     ),
                     const SizedBox(height: 16),
                     CustomTextField(
                       hint: "Phone Number",
-                      icon: Icons.phone,                        maxLength: 10,
-
-                      onChanged: (value) => controller.phoneNumber.value = value,
+                      icon: Icons.phone,
+                      maxLength: 10,
+                
+                      onChanged: (v) => controller.phoneNumber.value = v,
                     ),
                     const SizedBox(height: 16),
                     CustomTextField(
                       hint: "Password",
                       icon: Icons.lock_outline,
                       isPassword: true,
-                      onChanged: (value) => controller.password.value = value,
+                      onChanged: (v) => controller.password.value = v,
                     ),
                     const SizedBox(height: 16),
                     CustomTextField(
                       hint: "Confirm Password",
                       icon: Icons.lock_outline,
                       isPassword: true,
-                      onChanged: (value) =>
-                      controller.confirmPassword.value = value,
+                      onChanged: (v) => controller.confirmPassword.value = v,
                     ),
                     const SizedBox(height: 20),
                     CustomButton(

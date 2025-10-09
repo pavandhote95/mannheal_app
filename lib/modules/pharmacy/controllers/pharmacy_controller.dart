@@ -113,7 +113,13 @@ class PharmacyController extends GetxController {
       'color': 0xFFD1C4E9, // Light Purple
     },
   ];
-
+ final List<Map<String, String>> bestSellingProducts = [
+    {"name": "Dolo 650", "price": "₹30", "image": "💊"},
+    {"name": "Crocin Advance", "price": "₹45", "image": "💊"},
+    {"name": "Vicks Vaporub", "price": "₹120", "image": "🧴"},
+    {"name": "D-Cold Total", "price": "₹95", "image": "💊"},
+    {"name": "Betadine", "price": "₹85", "image": "🧴"},
+  ];
   @override
   void onReady() {
     super.onReady();
