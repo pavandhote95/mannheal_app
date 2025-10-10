@@ -6,11 +6,14 @@ import '../../../../routes/app_pages.dart';
 import '../../../constants/ImageURL.dart';
 import '../controllers/login_controller.dart';
 
-class LoginView extends GetView<LoginController> {
+class LoginView extends StatelessWidget {
   const LoginView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // ✅ Use Get.put inside GetBuilder or Obx lifecycle-safe manner
+    final LoginController controller = Get.put(LoginController(), permanent: false);
+
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
 
@@ -160,13 +163,16 @@ class LoginView extends GetView<LoginController> {
                               ),
                             ),
                           ),
-                          CustomButton(
-                            text: 'Login',
-                            fontSize: 23,
-                            onTap: controller.login,
-                            backgroundColor: AppColors.themedark,
-                            textColor: AppColors.white,
-                          ),
+                       CustomButton(
+  text: 'Login',
+  fontSize: 23,
+  onTap: () {
+    controller.login(context); // ✅ Pass the BuildContext here
+  },
+  backgroundColor: AppColors.themedark,
+  textColor: AppColors.white,
+),
+
                         ],
                       ),
                     ),
@@ -176,13 +182,27 @@ class LoginView extends GetView<LoginController> {
                       children: [
                         const Text(
                           "Don't have an account?",
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.black),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.black,
+                          ),
                         ),
                         TextButton(
-                          onPressed: () => Get.toNamed(Routes.SIGNUP),
+                          onPressed: () {
+                            // ✅ Before going to signup, delete old controller
+                            if (Get.isRegistered<LoginController>()) {
+                              Get.delete<LoginController>();
+                            }
+                            Get.toNamed(Routes.SIGNUP);
+                          },
                           child: const Text(
                             'Sign Up',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.black),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.black,
+                            ),
                           ),
                         ),
                       ],

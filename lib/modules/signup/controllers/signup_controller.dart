@@ -1,14 +1,15 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:mannheal/all_url/url.dart';
+import 'package:mannheal/constants/my_toast.dart';
 import '../../../Apiservices/api.dart';
 import '../../../constants/custom_loader.dart';
-import '../../../constants/custom_snackbar.dart';
 import '../../../constants/validation_utils.dart';
 import '../../../routes/app_pages.dart';
+import '../../login/controllers/login_controller.dart';
 
 class SignupController extends GetxController {
-  // 🔹 Reactive fields
+  // Reactive fields
   final fullName = ''.obs;
   final email = ''.obs;
   final phoneNumber = ''.obs;
@@ -45,11 +46,15 @@ class SignupController extends GetxController {
       if (response['status'] == true) {
         _handleSuccess(response['data']);
       } else {
-        showErrorSnackbar(response['message'] ?? 'Registration failed');
+        if (Get.context != null) {
+          CustomToast.showError(Get.context!, response['message'] ?? 'Registration failed', isTop: true);
+        }
       }
     } catch (e) {
       hideCustomLoader();
-      showErrorSnackbar('Error: ${e.toString()}');
+      if (Get.context != null) {
+        CustomToast.showError(Get.context!, 'Error: ${e.toString()}', isTop: true);
+      }
     }
   }
 
@@ -65,11 +70,20 @@ class SignupController extends GetxController {
     box.write('is_logged_in', true);
     box.write('isFirstTime', true);
 
-    showSuccessSnackbar('Registration successful!');
+    // ✅ Show success toast
+    if (Get.context != null) {
+      CustomToast.showSuccess(Get.context!, "Registration successful!", isTop: true);
+    }
+
+    // Delete old LoginController instance (to prevent textfield error)
+    if (Get.isRegistered<LoginController>()) {
+      Get.delete<LoginController>();
+    }
+
+    // Navigate to Login screen
     Get.offAllNamed(Routes.LOGIN);
   }
 
-  // 🔹 Dispose method for cleanup
   @override
   void onClose() {
     fullName.close();

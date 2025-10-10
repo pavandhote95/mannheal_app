@@ -26,6 +26,7 @@ abstract class Routes {
   static const ALTERNATIVEPRODUCTSPAGE = _Paths.ALTERNATIVEPRODUCTSPAGE;
   static const EQUIPMENTBUYITEMPAGE = _Paths.EQUIPMENTBUYITEMPAGE;
   static const REPAIR_EQUIPMENT_VIEW = _Paths.REPAIR_EQUIPMENT_VIEW;
+  static const REFREAL = _Paths.REFREAL;
 }
 
 abstract class _Paths {
@@ -53,4 +54,5 @@ abstract class _Paths {
   static const ALTERNATIVEPRODUCTSPAGE = '/alternativeproductspage';
   static const EQUIPMENTBUYITEMPAGE = '/equipmentbuyitempage';
   static const REPAIR_EQUIPMENT_VIEW = '/repair-equipment-view';
+  static const REFREAL = '/refreal';
 }

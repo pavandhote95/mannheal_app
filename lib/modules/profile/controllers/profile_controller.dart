@@ -3,9 +3,10 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:mannheal/constants/my_toast.dart';
 import '../../../Apiservices/api.dart';
 import '../../../constants/custom_loader.dart';
-import '../../../constants/custom_snackbar.dart';
+// ✅ import your toast
 import '../../../routes/app_pages.dart';
 
 class ProfileController extends GetxController {
@@ -41,17 +42,22 @@ class ProfileController extends GetxController {
         final box = GetStorage();
         box.erase(); // or remove specific keys
 
-        showSuccessSnackbar(response['data']['message'] ?? 'Logout successful');
+        if (Get.context != null) {
+          CustomToast.showSuccess(Get.context!, response['data']['message'] ?? 'Logout successful', isTop: true);
+        }
         Get.offAllNamed(Routes.LOGIN);
       } else {
-        showErrorSnackbar(response['message'] ?? 'Logout failed');
+        if (Get.context != null) {
+          CustomToast.showError(Get.context!, response['message'] ?? 'Logout failed', isTop: true);
+        }
       }
     } catch (e) {
       hideCustomLoader();
-      showErrorSnackbar('An error occurred: ${e.toString()}');
+      if (Get.context != null) {
+        CustomToast.showError(Get.context!, 'An error occurred: ${e.toString()}', isTop: true);
+      }
     }
   }
-
 
   Future<void> updateProfile({
     required String name,
@@ -77,21 +83,30 @@ class ProfileController extends GetxController {
       hideCustomLoader();
 
       if (response['status'] == true) {
-        showSuccessSnackbar(response['data']['message'] ?? 'Profile updated successfully');
+        if (Get.context != null) {
+          CustomToast.showSuccess(Get.context!, response['data']['message'] ?? 'Profile updated successfully', isTop: true);
+        }
         fetchProfile(); // Refresh UI
       } else {
-        showErrorSnackbar(response['message'] ?? 'Failed to update profile');
+        if (Get.context != null) {
+          CustomToast.showError(Get.context!, response['message'] ?? 'Failed to update profile', isTop: true);
+        }
       }
     } catch (e) {
       hideCustomLoader();
-      showErrorSnackbar('Error: ${e.toString()}');
+      if (Get.context != null) {
+        CustomToast.showError(Get.context!, 'Error: ${e.toString()}', isTop: true);
+      }
     }
   }
 
   Future<void> fetchProfile() async {
     try {
+      showCustomLoader();
 
       final response = await ApiService.get('profile');
+
+      hideCustomLoader();
 
       if (response['status'] == true) {
         final userData = response['data']['data']['user'] ?? {};
@@ -102,12 +117,14 @@ class ProfileController extends GetxController {
         profileImage.value = userData['image_url'] ?? '';
         userId.value = userData['id']?.toString() ?? '';
       } else {
-        showErrorSnackbar(response['message'] ?? 'Failed to load profile');
+        if (Get.context != null) {
+          CustomToast.showError(Get.context!, response['message'] ?? 'Failed to load profile', isTop: true);
+        }
       }
     } catch (e) {
-      showErrorSnackbar('An error occurred: ${e.toString()}');
+      if (Get.context != null) {
+        CustomToast.showError(Get.context!, 'An error occurred: ${e.toString()}', isTop: true);
+      }
     }
-    hideCustomLoader();
-
   }
 }

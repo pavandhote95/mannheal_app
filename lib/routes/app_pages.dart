@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 
+import '../app/modules/refreal/bindings/refreal_binding.dart';
+import '../app/modules/refreal/views/refreal_view.dart';
 import '../modules/Alternativeproductspage/bindings/alternativeproductspage_binding.dart';
 import '../modules/Alternativeproductspage/views/alternativeproductspage_view.dart';
 import '../modules/EquipmentRenttempage/bindings/equipmentRentitempage_binding.dart';
@@ -61,7 +63,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.LOGIN,
-      page: () =>  LoginView(),
+      page: () => LoginView(),
       binding: LoginBinding(),
     ),
     GetPage(
@@ -156,8 +158,13 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.REPAIR_EQUIPMENT_VIEW,
-      page: () =>  RepairEquipmentView(),
+      page: () => RepairEquipmentView(),
       binding: RepairEquipmentViewBinding(),
+    ),
+    GetPage(
+      name: _Paths.REFREAL,
+      page: () => const RefrealView(),
+      binding: RefrealBinding(),
     ),
   ];
 }
