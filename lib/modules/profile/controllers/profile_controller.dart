@@ -1,64 +1,122 @@
 import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:mannheal/constants/my_toast.dart';
-import '../../../Apiservices/api.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import '../../../constants/custom_loader.dart';
-// ✅ import your toast
+import '../../../constants/custom_snackbar.dart';
 import '../../../routes/app_pages.dart';
 
 class ProfileController extends GetxController {
-  // Form field observables
+  // Observables
   var profileImage = ''.obs;
   var name = ''.obs;
   var email = ''.obs;
   var mobile = ''.obs;
   var userId = ''.obs;
   var address = ''.obs;
+
   static final box = GetStorage();
+  final baseUrl = "https://mannheal.citycross.in/api";
 
   @override
   void onInit() {
     super.onInit();
-    // Delay execution until after the first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       fetchProfile();
     });
   }
 
-  Future<void> logout() async {
-    try {
-      showCustomLoader();
+  // 🚪 Logout
+Future<void> logout() async {
+  try {
+    showCustomLoader();
+    final token = box.read('token');
 
-      // No body needed; just pass empty map
-      final response = await ApiService.post('logout', {});
+    print("🔹 LOGOUT API CALL");
+    print("➡️ URL: $baseUrl/logout");
+    print("➡️ Token: $token");
 
-      hideCustomLoader();
+    final response = await http.post(
+      Uri.parse('$baseUrl/logout'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Accept': 'application/json',
+      },
+    );
 
-      if (response['status'] == true) {
-        // Clear storage or navigate to login
-        final box = GetStorage();
-        box.erase(); // or remove specific keys
+    print("⬅️ RESPONSE STATUS: ${response.statusCode}");
+    print("⬅️ RESPONSE BODY: ${response.body}");
 
-        if (Get.context != null) {
-          CustomToast.showSuccess(Get.context!, response['data']['message'] ?? 'Logout successful', isTop: true);
-        }
-        Get.offAllNamed(Routes.LOGIN);
-      } else {
-        if (Get.context != null) {
-          CustomToast.showError(Get.context!, response['message'] ?? 'Logout failed', isTop: true);
-        }
-      }
-    } catch (e) {
-      hideCustomLoader();
-      if (Get.context != null) {
-        CustomToast.showError(Get.context!, 'An error occurred: ${e.toString()}', isTop: true);
-      }
+    hideCustomLoader();
+
+    final data = response.body.isNotEmpty ? jsonDecode(response.body) : {};
+
+    if (data['status'] == true) {
+      // Safely get message
+      final message = data['message'] ?? 'Logout successful';
+      box.erase();
+      showSuccessSnackbar(message);
+      Get.offAllNamed(Routes.LOGIN);
+      print("✅ LOGOUT SUCCESS: $message");
+    } else {
+      final message = data['message'] ?? 'Logout failed';
+      showErrorSnackbar(message);
+      print("⚠️ LOGOUT FAILED: $message");
     }
+  } catch (e) {
+    hideCustomLoader();
+    showErrorSnackbar('Error: $e');
+    print("❌ LOGOUT ERROR: $e");
   }
+}
 
+  // 🧾 Fetch Profile
+Future<void> fetchProfile() async {
+  try {
+    final token = box.read('token');
+
+    print("🟡 FETCH PROFILE CALLED with token: $token");
+
+    final response = await http.get(
+      Uri.parse('$baseUrl/profile'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Accept': 'application/json',
+      },
+    );
+
+    print("🟢 FETCH PROFILE STATUS: ${response.statusCode}");
+    print("🟢 FETCH PROFILE RAW BODY: ${response.body}");
+
+    final data = jsonDecode(response.body);
+
+    if (data['status'] == true) {
+      // ✅ Correct extraction
+      final userData = data['data'] ?? {};
+
+      print("✅ USER DATA: $userData");
+
+      name.value = userData['name'] ?? '';
+      email.value = userData['email'] ?? '';
+      mobile.value = userData['mobile'] ?? '';
+      address.value = userData['address'] ?? '';
+      profileImage.value = userData['image_url'] ?? '';
+      userId.value = userData['id']?.toString() ?? '';
+    } else {
+      print("❌ FETCH PROFILE FAILED: ${data['message']}");
+      showErrorSnackbar(data['message'] ?? 'Failed to load profile');
+    }
+  } catch (e) {
+    print("❌ FETCH PROFILE ERROR: $e");
+    showErrorSnackbar('Error: $e');
+  } finally {
+    hideCustomLoader();
+  }
+}
+
+  // ✏️ Update Profile
   Future<void> updateProfile({
     required String name,
     required String email,
@@ -68,63 +126,67 @@ class ProfileController extends GetxController {
   }) async {
     try {
       showCustomLoader();
+      final token = box.read('token');
 
-      final response = await ApiService.multipartPost(
-        endpoint: 'update-profile',
-        fields: {
-          'name': name,
-          'email': email,
-          'mobile': mobile,
-          'address': address,
-        },
-        imageFile: imageFile, // Can be null
+      print("🔹 UPDATE PROFILE API CALL");
+      print("➡️ URL: $baseUrl/update-profile");
+      print("➡️ Token: $token");
+      print("➡️ BODY DATA:");
+      print("   name: $name");
+      print("   email: $email");
+      print("   mobile: $mobile");
+      print("   address: $address");
+
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse('$baseUrl/update-profile'),
       );
 
+      request.fields.addAll({
+        'name': name,
+        'email': email,
+        'mobile': mobile,
+        'address': address,
+      });
+
+      request.headers.addAll({
+        'Authorization': 'Bearer $token',
+        'Accept': 'application/json',
+      });
+
+      if (imageFile != null) {
+        print("📷 Image Selected: ${imageFile.path}");
+        request.files.add(await http.MultipartFile.fromPath(
+          'image',
+          imageFile.path,
+        ));
+      } else {
+        print("⚠️ No image selected, sending data without image.");
+      }
+
+      var response = await request.send();
+      var responseBody = await response.stream.bytesToString();
+
+      print("⬅️ RESPONSE STATUS: ${response.statusCode}");
+      print("⬅️ RESPONSE BODY: $responseBody");
+
+      var jsonResponse = jsonDecode(responseBody);
+
       hideCustomLoader();
 
-      if (response['status'] == true) {
-        if (Get.context != null) {
-          CustomToast.showSuccess(Get.context!, response['data']['message'] ?? 'Profile updated successfully', isTop: true);
-        }
-        fetchProfile(); // Refresh UI
+      if (jsonResponse['status'] == true) {
+        showSuccessSnackbar(
+            jsonResponse['data']['message'] ?? 'Profile updated successfully');
+        print("✅ PROFILE UPDATED SUCCESSFULLY");
+        await fetchProfile();
       } else {
-        if (Get.context != null) {
-          CustomToast.showError(Get.context!, response['message'] ?? 'Failed to update profile', isTop: true);
-        }
+        showErrorSnackbar(jsonResponse['message'] ?? 'Failed to update profile');
+        print("⚠️ UPDATE PROFILE FAILED: ${jsonResponse['message']}");
       }
     } catch (e) {
       hideCustomLoader();
-      if (Get.context != null) {
-        CustomToast.showError(Get.context!, 'Error: ${e.toString()}', isTop: true);
-      }
-    }
-  }
-
-  Future<void> fetchProfile() async {
-    try {
-      showCustomLoader();
-
-      final response = await ApiService.get('profile');
-
-      hideCustomLoader();
-
-      if (response['status'] == true) {
-        final userData = response['data']['data']['user'] ?? {};
-        name.value = userData['name'] ?? '';
-        email.value = userData['email'] ?? '';
-        mobile.value = userData['mobile'] ?? '';
-        address.value = userData['address'] ?? '';
-        profileImage.value = userData['image_url'] ?? '';
-        userId.value = userData['id']?.toString() ?? '';
-      } else {
-        if (Get.context != null) {
-          CustomToast.showError(Get.context!, response['message'] ?? 'Failed to load profile', isTop: true);
-        }
-      }
-    } catch (e) {
-      if (Get.context != null) {
-        CustomToast.showError(Get.context!, 'An error occurred: ${e.toString()}', isTop: true);
-      }
+      showErrorSnackbar('Error: ${e.toString()}');
+      print("❌ UPDATE PROFILE ERROR: $e");
     }
   }
 }
